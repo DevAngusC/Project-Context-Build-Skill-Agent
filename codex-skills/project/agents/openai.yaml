@@ -1,0 +1,7 @@
+interface:
+  display_name: "Project"
+  short_description: "Route $project commands."
+  default_prompt: "Use $project context build standard to turn this project idea into PROJECT_CONTEXT.md and CODEX_HANDOFF_PROMPT.md."
+
+policy:
+  allow_implicit_invocation: false

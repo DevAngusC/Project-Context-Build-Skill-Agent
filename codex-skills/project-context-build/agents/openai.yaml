@@ -1,0 +1,7 @@
+interface:
+  display_name: "Project Context Build"
+  short_description: "Build project context and handoff."
+  default_prompt: "Use $project-context-build standard to turn this project idea into PROJECT_CONTEXT.md and CODEX_HANDOFF_PROMPT.md."
+
+policy:
+  allow_implicit_invocation: false
