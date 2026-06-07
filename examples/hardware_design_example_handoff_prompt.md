@@ -4,7 +4,7 @@
 
 Read `PROJECT_CONTEXT.md` first.
 
-Use it as the source of truth for the project direction, confirmed facts, assumptions, unknowns, requirements, constraints, risks, success metrics, readiness score, and recommended next actions.
+Use `PROJECT_CONTEXT.md` as the source of truth for the project direction, confirmed facts, assumptions, unknowns, requirements, constraints, risks, success metrics, readiness score, and recommended next actions.
 
 Mission:
 Plan the safe MVP architecture for an ESP32 workshop monitoring device that tracks temperature, humidity, and ventilation fan status.
@@ -12,7 +12,7 @@ Plan the safe MVP architecture for an ESP32 workshop monitoring device that trac
 Expected output:
 A parts-selection and architecture plan that compares safe fan detection options and identifies what must be confirmed before firmware or purchasing.
 
-What has already been clarified:
+Already clarified:
 The project is an ESP32 workshop monitoring MVP for temperature, humidity, and ventilation fan status. The first phase should plan safe hardware and monitoring before buying parts or writing firmware.
 
 Do not assume:

@@ -173,6 +173,14 @@ Avoid adding fan control, cloud storage, or a complex dashboard before validatin
 - Hardware cost stays within the user's chosen budget.
 - The design can be assembled and maintained without unnecessary complexity.
 
+### Acceptance Checks
+
+- The fan type and safe detection method are identified before buying parts.
+- The selected temperature and humidity sensor meets the user's required accuracy.
+- The local status format is chosen and can show temperature, humidity, and fan status clearly.
+- The power source, enclosure needs, and workshop mounting constraints are documented.
+- A bench-test plan verifies readings, fan-status detection, restart behavior, and alert behavior if alerts are included.
+
 ## 20. Risks
 
 - Fan detection may be unreliable if the sensing method is poorly matched to the fan.
@@ -231,7 +239,27 @@ The next step should be parts and architecture planning, not firmware implementa
 
 The project is feasible and well suited for an MVP, but fan detection, safety, and hardware constraints must be clarified before buying parts.
 
+### Readiness Interpretation
+
+Clarify Before Implementation.
+
+The next AI should not write firmware or finalize purchases yet. It should first produce a safe parts-selection and architecture plan that resolves fan type, detection method, sensor accuracy, power, enclosure, and alert decisions.
+
 ## 23. Recommended Next Actions
+
+### First Implementation Slice
+
+Create a safe MVP hardware architecture and parts-selection plan for ESP32 temperature, humidity, local status, and fan-status detection, including non-invasive detection options and a bench-test path.
+
+### Out Of Scope For First Build
+
+- Direct fan control.
+- Unsafe or unverified AC wiring.
+- Cloud dashboard implementation.
+- Multi-node monitoring.
+- Final enclosure fabrication before mounting and environment constraints are confirmed.
+
+### Next Actions
 
 - Identify the fan type and safe detection options.
 - Define acceptable temperature and humidity accuracy.

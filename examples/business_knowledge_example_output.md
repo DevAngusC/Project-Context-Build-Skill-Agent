@@ -165,6 +165,14 @@ Avoid building a broad enterprise platform before validating a small document se
 - Low-confidence answers are flagged instead of presented as confirmed.
 - Document refresh can be completed by the owner without developer support.
 
+### Acceptance Checks
+
+- A pilot department, workflow, or use case is named before implementation begins.
+- The first document set is inventoried and marked as included, excluded, or needs review.
+- Sensitive document categories and permission risks are identified before indexing.
+- A set of 20 to 50 real employee questions is available for evaluation.
+- The proposed MVP answer behavior includes source links and a low-confidence fallback.
+
 ## 20. Risks
 
 - The assistant may give inaccurate answers if documents are outdated.
@@ -221,7 +229,27 @@ The project should first define the pilot scope and document inventory before im
 
 The project is promising and valuable, but needs pilot scoping, document ownership, and permission decisions before a build should begin.
 
+### Readiness Interpretation
+
+Clarify Before Implementation.
+
+The next AI should not build the assistant yet. It should first produce a pilot scope and minimal architecture decision artifact that resolves document scope, permission assumptions, evaluation questions, and ownership.
+
 ## 23. Recommended Next Actions
+
+### First Implementation Slice
+
+Create a pilot-scope and minimal architecture plan for one department or workflow, including the initial document inventory, permission model assumptions, evaluation questions, excluded content, and answer-grounding behavior.
+
+### Out Of Scope For First Build
+
+- Broad enterprise rollout.
+- Multi-department deployment.
+- Full chat integration before pilot scope is confirmed.
+- Automatic SOP rewriting.
+- Indexing sensitive or permission-unclear documents.
+
+### Next Actions
 
 - Choose one department, workflow, or use case for the MVP.
 - Create an inventory of documents in scope.

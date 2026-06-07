@@ -105,6 +105,10 @@ List tools or technologies that may be useful. Include alternatives when appropr
 
 List measurable success criteria. Avoid vague success statements.
 
+### Acceptance Checks
+
+List concrete checks that can confirm the first implementation output satisfies the most important success metrics. Tie these checks to Must Have goals and functional requirements. Keep them as verification criteria, not a detailed task plan.
+
 ## 20. Risks
 
 List realistic risks that may affect delivery, usability, safety, quality, adoption, maintenance, or cost.
@@ -139,6 +143,26 @@ Score from 0 to 100 and explain why.
 
 Score from 0 to 100 and summarize the reason.
 
+### Readiness Interpretation
+
+Classify implementation readiness as one of:
+
+- Ready to Implement
+- Prototype Only
+- Clarify Before Implementation
+
+Explain what the next AI or human should do with this readiness state. Use the score as evidence, but do not let the number override critical unknowns, safety issues, compliance risks, missing source material, or blocking product decisions.
+
 ## 23. Recommended Next Actions
+
+### First Implementation Slice
+
+Name the smallest coherent first build, prototype, research spike, or decision artifact that the next AI or human should produce. It must fit the readiness interpretation and avoid unresolved non-critical scope.
+
+### Out Of Scope For First Build
+
+List features, goals, assumptions, or expansion ideas that should not be built or decided in the first implementation slice.
+
+### Next Actions
 
 List the next practical actions. Include what to clarify, what to prototype, what to research, and what to hand off.

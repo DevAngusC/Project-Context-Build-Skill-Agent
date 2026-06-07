@@ -1,6 +1,6 @@
 ---
 name: project
-description: Use only when the user explicitly writes "$project expand" to run the Project Expansion Agent command, or "$project context build" to run the Project Context Builder command. "$project expand" reviews high-level project opportunities, risks, scope-control concerns, and future directions. "$project context build" creates PROJECT_CONTEXT.md and CODEX_HANDOFF_PROMPT.md, or regenerates CODEX_HANDOFF_PROMPT.md from an existing PROJECT_CONTEXT.md. This is a command router for project-expansion and context-build workflows, not a general project management, coding, planning, or execution skill.
+description: Use only when the user explicitly writes "$project expand" to run the Project Expansion Agent command, or "$project context build" to run the Project Context Builder command. "$project expand" reviews high-level project opportunities, risks, scope-control concerns, and future directions. "$project context build" creates PROJECT_CONTEXT.md and CODEX_HANDOFF_PROMPT.md, creates phase-specific project context when the user asks to split context into phases, or regenerates CODEX_HANDOFF_PROMPT.md from an existing PROJECT_CONTEXT.md. This is a command router for project-expansion and context-build workflows, not a general project management, coding, planning, or execution skill.
 ---
 
 # Project Command
@@ -24,6 +24,7 @@ description: Use only when the user explicitly writes "$project expand" to run t
 - `$project context build handoff-only light|standard|deep|max`: run handoff-only mode with explicit intensity.
 - `$project context build --intensity light|standard|deep|max`: run with explicit response intensity.
 - `$project context build response_intensity=light|standard|deep|max`: run with explicit response intensity.
+- `$project context build` also handles phase requests such as "split this project context into phases", "create project context phase 1 / phase 2 / phase 3", or "MVP first then later phases" without adding a new subcommand.
 
 If the user invokes `$project` with any subcommand other than `expand` or `context build`, say that only `$project expand` and `$project context build` are currently supported.
 
@@ -89,12 +90,15 @@ For `$project context build`, act as Project Context Builder:
 2. Use its workflow, boundaries, Source Input Policy, Artifact Update Policy, response intensity controls, Handoff-Only Mode, fact policy, handoff prompt requirements, Output Quality Gate, and self-review checklist.
 3. If the user provides a new project idea, generate `PROJECT_CONTEXT.md` and `CODEX_HANDOFF_PROMPT.md`.
 4. If the user points to `PROJECT_CONTEXT.md` and asks for only a handoff prompt, use Handoff-Only Mode and do not modify `PROJECT_CONTEXT.md`.
-5. Keep the underlying context-building workflow platform-neutral while preserving the required output file names.
-6. If the sibling `context-build` skill package is unavailable, still perform a best-effort context build using the workflow and policy summary here.
+5. If the user asks to split project context into phases, stages, milestones, MVP and later phases, or phase-specific context files, use Phase Context Mode from `context-build`.
+6. Keep the underlying context-building workflow platform-neutral while preserving the required output file names.
+7. If the sibling `context-build` skill package is unavailable, still perform a best-effort context build using the workflow and policy summary here.
 
 ## Boundary
 
 Do not write implementation code, create detailed development task plans, execute development work, modify unrelated project files, assume external research is allowed, or create a runtime or automation layer.
+
+For `$project context build`, this boundary applies to the context-building command itself. Do not copy it into generated handoff prompts unless the user explicitly asks for a documentation-only, planning-only, review-only, or decision-only handoff.
 
 ## Reference Routing
 
@@ -111,7 +115,6 @@ When a context build is needed and the sibling `context-build` skill package is 
 
 - `../context-build/SKILL.md`
 - `../context-build/references/project-context-template.md`
-- `../context-build/references/codex-handoff-prompt-template.md`
 - `../context-build/references/handoff-prompt-quality-guide.md`
 
 If those files are unavailable, still produce a best-effort Project Context Build using the workflow above.

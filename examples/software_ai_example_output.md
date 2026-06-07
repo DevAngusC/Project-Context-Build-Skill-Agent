@@ -159,6 +159,14 @@ Avoid introducing a web app, database, or multi-agent workflow for the MVP.
 - Installation can be completed from the README without extra explanation.
 - Common failure cases produce clear messages.
 
+### Acceptance Checks
+
+- Install the custom node into a local ComfyUI `custom_nodes` folder and confirm it appears after restart.
+- Run the node against one normal non-minimized Windows desktop application and verify that it outputs a ComfyUI-compatible image.
+- Pass the captured image into a basic ComfyUI image workflow without format conversion errors.
+- Set manual crop values and confirm the output image is cropped to the expected region.
+- Trigger a missing-window or capture-failure case and confirm the error message is understandable.
+
 ## 20. Risks
 
 - Certain windows may capture black frames because of rendering or permissions.
@@ -213,7 +221,27 @@ A focused MVP can begin now, especially if capture method testing is included ea
 
 The project is ready for an MVP build, with early testing needed around capture reliability and crop UX.
 
+### Readiness Interpretation
+
+Ready to Implement.
+
+The next AI can begin a small MVP implementation if it starts with capture-method validation and keeps crop support simple. It should not expand into streaming, cross-platform support, or preview-assisted calibration until the basic capture node works.
+
 ## 23. Recommended Next Actions
+
+### First Implementation Slice
+
+Build a minimal Windows-only ComfyUI custom node that loads in ComfyUI, accepts a window title or identifier, captures one normal desktop application window on demand, and outputs a ComfyUI-compatible image.
+
+### Out Of Scope For First Build
+
+- Real-time streaming or high-FPS capture.
+- Cross-platform support.
+- Preview-assisted crop calibration.
+- Batch capture.
+- Advanced window-selection UI.
+
+### Next Actions
 
 - Confirm the target ComfyUI distribution and Python environment.
 - Prototype capture for one normal Windows app window.

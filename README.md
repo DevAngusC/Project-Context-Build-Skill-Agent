@@ -12,9 +12,19 @@ Idea -> clarified project context -> PROJECT_CONTEXT.md -> CODEX_HANDOFF_PROMPT.
 
 It is not a runtime, orchestrator, bot, CLI app, database, or multi-agent operating system.
 
+## Canonical Behavior Source
+
+The canonical runtime specification is:
+
+```text
+codex-skills/context-build/SKILL.md
+```
+
+The wrapper skills, router skill, README, and agent overview should route to or mirror that file. If behavior ever conflicts, update `codex-skills/context-build/SKILL.md` first and then synchronize the wrappers and installed Codex skill folders.
+
 ## What This Skill Produces
 
-The skill produces two primary artifacts.
+The skill produces two primary artifacts, plus optional phase companion context when the user asks to split the project into phases.
 
 ### PROJECT_CONTEXT.md
 
@@ -48,6 +58,12 @@ It always uses a fixed 23-section structure:
 
 The document must end at section 23. The handoff prompt is not embedded inside `PROJECT_CONTEXT.md`.
 
+To make the context more useful for downstream implementation, the fixed structure also includes:
+
+- `Acceptance Checks` under section 19, so success metrics can become concrete implementation verification.
+- `Readiness Interpretation` under section 22, using `Ready to Implement`, `Prototype Only`, or `Clarify Before Implementation`.
+- `First Implementation Slice`, `Out Of Scope For First Build`, and `Next Actions` under section 23.
+
 ### CODEX_HANDOFF_PROMPT.md
 
 `CODEX_HANDOFF_PROMPT.md` is a standalone prompt for the next AI agent or human implementer.
@@ -67,6 +83,29 @@ The handoff prompt tells the next implementer:
 - What scope boundaries to respect.
 - How to verify or review the result.
 - When to ask the user instead of proceeding.
+
+The handoff prompt is a concise startup instruction. It does not replace `PROJECT_CONTEXT.md`, repeat the full context, or add new project facts. Its job is to point to the source context, name the next mission, and set scope boundaries.
+
+The Project Context Builder's no-code boundary applies to the skill itself. It should not automatically become a no-code boundary for the next agent. If the next expected output is implementation, the mission and expected output should simply say so after the next agent reads `PROJECT_CONTEXT.md` and respects the selected scope.
+
+If phase companion files exist, the handoff prompt may point to them as phase-specific execution lenses. `PROJECT_CONTEXT.md` remains the source of truth and phase files do not override it.
+
+When `PROJECT_CONTEXT.md` includes Readiness Interpretation, First Implementation Slice, Out Of Scope For First Build, or Acceptance Checks, the handoff prompt should use them to shape the next mission, scope boundary, and verification expectations.
+
+### Optional PROJECT_CONTEXT_PHASES.md
+
+When the user asks to split a project context into phases, stages, milestones, MVP-first delivery, or `phase 1 / phase 2 / phase 3`, the skill can also produce `PROJECT_CONTEXT_PHASES.md`.
+
+`PROJECT_CONTEXT_PHASES.md` is a companion context file. It is not a replacement for `PROJECT_CONTEXT.md`.
+
+It should:
+
+- Point back to `PROJECT_CONTEXT.md` as the source of truth.
+- Organize the context into phase-specific slices.
+- Include phase purpose, relevant facts, assumptions, unknowns, included goals, deferred goals, dependencies, risks, exit criteria, and handoff notes.
+- Avoid detailed implementation tasks, tickets, estimates, owners, or timelines unless the user explicitly asks for a separate planning workflow.
+
+If the user explicitly requests separate phase files, the skill can create predictable files such as `PROJECT_CONTEXT_PHASE_1.md`, `PROJECT_CONTEXT_PHASE_2.md`, and `PROJECT_CONTEXT_PHASE_3.md`.
 
 ## Primary Codex Commands
 
@@ -129,6 +168,13 @@ $project context build --intensity max
 $project context build response_intensity=deep
 ```
 
+Phase context example:
+
+```text
+$project-context-build standard
+Split this project context into Phase 1, Phase 2, and Phase 3 companion context.
+```
+
 ## Response Intensity Controls
 
 The skill supports explicit response intensity levels:
@@ -147,6 +193,7 @@ The skill first classifies the user's source material.
 - New idea or rough brief: use the full context build workflow and produce both `PROJECT_CONTEXT.md` and `CODEX_HANDOFF_PROMPT.md`.
 - Existing `PROJECT_CONTEXT.md` plus a request to regenerate, rebuild, refresh, rewrite, improve, or create only a handoff prompt: use Handoff-Only Mode and produce only `CODEX_HANDOFF_PROMPT.md`.
 - Existing `PROJECT_CONTEXT.md` plus a request to update or revise the project context itself: treat `PROJECT_CONTEXT.md` as the source of truth for existing facts, update only the requested context scope, and regenerate `CODEX_HANDOFF_PROMPT.md`.
+- New idea or existing context plus a request to split project context into phases, stages, milestones, MVP-first delivery, or phase-specific context files: use Phase Context Mode and create phase companion context while preserving `PROJECT_CONTEXT.md` as the source of truth.
 - Mixed input with an existing context and new notes: preserve `PROJECT_CONTEXT.md` as the source of truth for confirmed facts and treat new notes as proposed additions unless the user explicitly says they replace the context.
 - No usable idea or context: ask the user for source material instead of inventing a project.
 
@@ -159,6 +206,9 @@ The output contract is strict.
 - Full Context Build creates or updates `PROJECT_CONTEXT.md`, then creates or updates a standalone `CODEX_HANDOFF_PROMPT.md`.
 - Handoff-Only Mode reads `PROJECT_CONTEXT.md` first and creates or updates only `CODEX_HANDOFF_PROMPT.md`.
 - Handoff-Only Mode must not modify `PROJECT_CONTEXT.md`.
+- Phase Context Mode creates `PROJECT_CONTEXT_PHASES.md` by default, or separate `PROJECT_CONTEXT_PHASE_N.md` files only when explicitly requested.
+- Phase Context Mode must not modify an existing `PROJECT_CONTEXT.md` unless the user explicitly asks to update the source context.
+- Phase Context Mode from an existing context does not regenerate `CODEX_HANDOFF_PROMPT.md` unless the user asks for a handoff or full context build output. If the handoff is intentionally left unchanged, the final response must say so and recommend a handoff-only refresh when the existing handoff may now be stale.
 - The handoff prompt must not be appended to `PROJECT_CONTEXT.md`.
 - `CODEX_HANDOFF_PROMPT.md` remains the required handoff file name unless the user explicitly requests a different file contract.
 - The final response should state which artifacts were created, updated, or intentionally left unchanged.
@@ -173,10 +223,17 @@ Before finalizing, the skill verifies that:
 - `PROJECT_CONTEXT.md` uses the exact 23-section structure.
 - `PROJECT_CONTEXT.md` ends at `## 23. Recommended Next Actions`.
 - `PROJECT_CONTEXT.md` does not contain an embedded handoff prompt.
+- `PROJECT_CONTEXT.md` includes Acceptance Checks under Success Metrics.
+- `PROJECT_CONTEXT.md` includes Readiness Interpretation under Readiness Score.
+- `PROJECT_CONTEXT.md` includes First Implementation Slice, Out Of Scope For First Build, and Next Actions under Recommended Next Actions.
 - `CODEX_HANDOFF_PROMPT.md` is standalone and points to `PROJECT_CONTEXT.md`.
 - `CODEX_HANDOFF_PROMPT.md` states that `PROJECT_CONTEXT.md` is the source of truth.
+- `CODEX_HANDOFF_PROMPT.md` does not repeat, replace, or silently extend `PROJECT_CONTEXT.md`.
+- `CODEX_HANDOFF_PROMPT.md` does not expose output-mode fields, implementation-permission fields, baseline-control systems, phase-control systems, or similar meta-protocols unless explicitly requested.
+- `CODEX_HANDOFF_PROMPT.md` does not block implementation by default merely because the context-building skill itself avoids writing code.
 - Confirmed facts, assumptions, unknowns, inferences, open questions, and recommendations are not mixed.
 - Higher intensity did not invent facts or expand into implementation.
+- Phase companion context, when requested, points back to `PROJECT_CONTEXT.md`, avoids contradiction, and does not become a detailed implementation task plan.
 - The response did not create new command aliases, runtime automation, implementation code, or unrelated project-management behavior.
 
 ## Language Policy
@@ -240,7 +297,6 @@ project-context-builder-agent/
   PROJECT_CONTEXT_BUILDER_AGENT.md
   templates/
     PROJECT_CONTEXT_TEMPLATE.md
-    CODEX_HANDOFF_PROMPT_TEMPLATE.md
   examples/
     software_ai_example_input.md
     software_ai_example_output.md
@@ -267,7 +323,6 @@ project-context-builder-agent/
         openai.yaml
       references/
         project-context-template.md
-        codex-handoff-prompt-template.md
         handoff-prompt-quality-guide.md
         example-project-contexts.md
 ```
@@ -350,3 +405,5 @@ The skill stays intentionally small and documentation-first. Add templates, exam
 ## Version
 
 Initial public release: `v1.0`
+
+Current local updates refine phase-context behavior, lean handoff prompt behavior, and installed Codex skill synchronization beyond the initial `v1.0` release.

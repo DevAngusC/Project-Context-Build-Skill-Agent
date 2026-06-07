@@ -4,7 +4,7 @@
 
 Read `PROJECT_CONTEXT.md` first.
 
-Use it as the source of truth for the project direction, confirmed facts, assumptions, unknowns, requirements, constraints, risks, success metrics, readiness score, and recommended next actions.
+Use `PROJECT_CONTEXT.md` as the source of truth for the project direction, confirmed facts, assumptions, unknowns, requirements, constraints, risks, success metrics, readiness score, and recommended next actions.
 
 Mission:
 Define the first scoped MVP path for an internal knowledge assistant that answers employee questions from company documents with source links.
@@ -12,7 +12,7 @@ Define the first scoped MVP path for an internal knowledge assistant that answer
 Expected output:
 A pilot plan and minimal architecture recommendation that covers document scope, evaluation questions, permission risks, and grounded answer behavior.
 
-What has already been clarified:
+Already clarified:
 The project is a scoped internal knowledge assistant MVP, not a full enterprise rollout. It should help employees find answers across internal documents and provide source links.
 
 Do not assume:

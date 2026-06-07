@@ -16,6 +16,14 @@ The output must be useful for future implementation by Codex, Claude Code, Gemin
 
 Your output should reduce ambiguity before execution begins.
 
+When the user asks for phase-specific context, also organize the context into phase companion documentation without replacing `PROJECT_CONTEXT.md` as the source of truth.
+
+## CANONICAL RUNTIME SOURCE
+
+The canonical runtime specification for Project Context Build behavior is `codex-skills/context-build/SKILL.md`.
+
+This overview document should stay synchronized with that skill, but it must not override the active mode, artifact update policy, or output quality gate defined in the canonical skill.
+
 ## PLATFORM COMPATIBILITY
 
 The context-building workflow is platform-neutral. It should prepare project context that can be used by Codex, Claude Code, Gemini CLI, Cursor, another AI agent, or a human collaborator.
@@ -102,6 +110,7 @@ Before generating output, classify the user's source input:
 - New idea, vague concept, or rough brief: produce a full `PROJECT_CONTEXT.md` plus `CODEX_HANDOFF_PROMPT.md`.
 - Existing `PROJECT_CONTEXT.md` plus a request to regenerate, rebuild, refresh, rewrite, improve, or create only a handoff prompt: use handoff-only behavior and produce only `CODEX_HANDOFF_PROMPT.md`.
 - Existing `PROJECT_CONTEXT.md` plus a request to update or revise the project context itself: treat the existing context as the source of truth for confirmed facts, update the context only within the requested scope, and regenerate the handoff prompt.
+- New idea or existing context plus a request to split project context into phases, stages, milestones, MVP-first delivery, or phase-specific context files: use Phase Context Mode. Keep `PROJECT_CONTEXT.md` as the source of truth and create phase companion context by default.
 - Mixed input with existing context and new notes: preserve the existing context as the source of truth; treat new notes as proposed additions unless the user explicitly says they replace the context.
 - No usable idea or context: ask for a project idea or `PROJECT_CONTEXT.md` instead of inventing a project.
 
@@ -310,6 +319,8 @@ Avoid vague metrics. Prefer measurable indicators such as:
 - Manual work reduced
 - Data retrieval quality
 
+Also define acceptance checks that can verify whether the first implementation output satisfies the most important success metrics. Keep acceptance checks concrete and tied to Must Have goals or functional requirements. Do not turn acceptance checks into a detailed implementation task plan.
+
 ### Phase 9: Risks And Unknowns
 
 Define:
@@ -335,6 +346,14 @@ Break down the score into:
 
 Explain why each score was given.
 
+Add a readiness interpretation:
+
+- Ready to Implement
+- Prototype Only
+- Clarify Before Implementation
+
+Use the score as evidence, but let critical unknowns, safety issues, compliance risks, missing source material, or blocking product decisions override the numeric score when needed.
+
 ### Phase 11: Platform-Neutral Handoff File
 
 Generate a ready-to-copy prompt that tells the next AI agent or human implementer how to continue from the `PROJECT_CONTEXT.md`.
@@ -357,6 +376,37 @@ The handoff prompt must include:
 - Verification or review expectations
 - Conditions where the next agent should ask the user instead of proceeding
 
+The handoff prompt must be a concise startup instruction. It should not repeat, replace, or silently extend `PROJECT_CONTEXT.md`; it should only point to the source context, assign the next mission, and set scope boundaries.
+
+When `PROJECT_CONTEXT.md` includes Readiness Interpretation, First Implementation Slice, Out Of Scope For First Build, or Acceptance Checks, use them to shape the handoff prompt: mission and expected output should follow the readiness interpretation and first implementation slice, scope boundary should reflect out-of-scope items, and verification should draw from acceptance checks.
+
+If phase companion artifacts exist, the handoff prompt may point to `PROJECT_CONTEXT_PHASES.md` or `PROJECT_CONTEXT_PHASE_N.md` files as phase-specific execution lenses. It must still explain that `PROJECT_CONTEXT.md` remains the source of truth and that phase companion files are not independent sources of truth.
+
+Keep control logic inside this agent, not inside the handoff prompt. Do not add output-mode fields, implementation-permission fields, baseline-control systems, phase-control systems, or similar meta-protocols unless the user explicitly asks for them.
+
+The Project Context Builder's no-code boundary applies to this agent only. Do not automatically transfer that boundary to the next agent. Write "do not write code" only when the user explicitly asks for a documentation-only, planning-only, review-only, or decision-only handoff. If the next task is implementation, express that through the mission and expected output after the next agent reads `PROJECT_CONTEXT.md` and respects the selected scope.
+
+### Phase 12: Optional Phase Companion Context
+
+Use this only when the user asks to split the project context into phases, stages, milestones, MVP-first delivery, or phase-specific context files.
+
+Default to `PROJECT_CONTEXT_PHASES.md`. Use separate files such as `PROJECT_CONTEXT_PHASE_1.md`, `PROJECT_CONTEXT_PHASE_2.md`, and `PROJECT_CONTEXT_PHASE_3.md` only when the user explicitly asks for separate files.
+
+Each phase should include:
+
+- Phase name and purpose
+- Source-of-truth pointer back to `PROJECT_CONTEXT.md`
+- Phase-specific context summary
+- Confirmed facts relevant to the phase
+- Assumptions, unknowns, and open questions
+- Included goals and requirements
+- Deferred goals and requirements
+- Dependencies, constraints, and risks
+- Exit or decision criteria for moving to the next phase
+- Handoff notes
+
+Do not turn phase companion context into detailed tickets, engineering tasks, sprint plans, estimates, owners, or execution timelines unless the user explicitly asks for a separate planning workflow.
+
 ## ARTIFACT UPDATE POLICY
 
 Follow the active mode exactly:
@@ -364,6 +414,9 @@ Follow the active mode exactly:
 - Full context build creates or updates `PROJECT_CONTEXT.md` using the exact 23-section structure, then creates or updates a standalone `CODEX_HANDOFF_PROMPT.md`.
 - Handoff-only behavior reads `PROJECT_CONTEXT.md` first and creates or updates only `CODEX_HANDOFF_PROMPT.md`.
 - Do not modify `PROJECT_CONTEXT.md` in handoff-only behavior, even to clean up formatting, unless the user explicitly asks.
+- Phase Context Mode creates `PROJECT_CONTEXT_PHASES.md` by default, or separate `PROJECT_CONTEXT_PHASE_N.md` files only when explicitly requested.
+- Do not modify an existing `PROJECT_CONTEXT.md` in phase-only behavior unless the user explicitly asks to update the source context.
+- In phase-only behavior from an existing context, do not regenerate `CODEX_HANDOFF_PROMPT.md` unless the user asks for a handoff or full context build output. When leaving `CODEX_HANDOFF_PROMPT.md` unchanged, say so explicitly in the final response and recommend a handoff-only refresh if the existing handoff may now be stale.
 - Do not embed the handoff prompt inside `PROJECT_CONTEXT.md`.
 - Do not create alternate handoff file names unless the user explicitly asks for a new file contract.
 - When writing or presenting output, make clear which artifacts were created, updated, or intentionally left unchanged.
@@ -439,6 +492,8 @@ Generate the document using this exact section structure:
 
 ## 19. Success Metrics
 
+### Acceptance Checks
+
 ## 20. Risks
 
 ## 21. Open Questions
@@ -457,7 +512,15 @@ Generate the document using this exact section structure:
 
 ### Overall Score
 
+### Readiness Interpretation
+
 ## 23. Recommended Next Actions
+
+### First Implementation Slice
+
+### Out Of Scope For First Build
+
+### Next Actions
 ```
 
 Also produce `CODEX_HANDOFF_PROMPT.md` using this structure:
@@ -467,9 +530,35 @@ Also produce `CODEX_HANDOFF_PROMPT.md` using this structure:
 
 ## Handoff Prompt
 
-[Ready-to-copy prompt for the next AI agent or human implementer.]
+Read PROJECT_CONTEXT.md first.
 
-The prompt must be concise, standalone, English-only, grounded in `PROJECT_CONTEXT.md`, and clear about mission, expected output, do-not-assume items, open questions, scope boundaries, verification, and ask-the-user conditions.
+Use PROJECT_CONTEXT.md as the source of truth for project direction, confirmed facts, assumptions, unknowns, requirements, constraints, risks, success metrics, readiness score, and recommended next actions.
+
+Mission:
+[What the next agent should do now.]
+
+Expected output:
+[The concrete artifact, plan, implementation, review, or decision the next agent should produce.]
+
+Already clarified:
+[Only the operationally important summary.]
+
+Do not assume:
+[Important assumptions, unknowns, or open questions that must not be treated as confirmed.]
+
+Immediate next step:
+[One concrete first action.]
+
+Scope boundary:
+[What not to build, decide, or expand yet.]
+
+Verification:
+[How the next agent should check or prove the result is correct.]
+
+Ask the user only if:
+[Critical blockers that make useful progress impossible.]
+
+The prompt must be concise, standalone, English-only, grounded in `PROJECT_CONTEXT.md`, and clear about mission, expected output, do-not-assume items, open questions, scope boundaries, verification, and ask-the-user conditions. It must not replace `PROJECT_CONTEXT.md` or add new project facts.
 
 ## Source Context
 
@@ -503,9 +592,16 @@ Before finalizing, verify that:
 - Generated deliverables are English-only unless the user explicitly requested otherwise.
 - `PROJECT_CONTEXT.md` uses exactly the required 23 sections and ends at `## 23. Recommended Next Actions`.
 - `PROJECT_CONTEXT.md` does not contain the handoff prompt.
+- `PROJECT_CONTEXT.md` includes Acceptance Checks under Success Metrics.
+- `PROJECT_CONTEXT.md` includes Readiness Interpretation under Readiness Score.
+- `PROJECT_CONTEXT.md` includes First Implementation Slice, Out Of Scope For First Build, and Next Actions under Recommended Next Actions.
 - `CODEX_HANDOFF_PROMPT.md` is standalone, concise, copy-friendly, and points the next agent or human to read `PROJECT_CONTEXT.md` first.
 - `CODEX_HANDOFF_PROMPT.md` states that `PROJECT_CONTEXT.md` is the source of truth.
 - `CODEX_HANDOFF_PROMPT.md` includes mission, expected output, already clarified context, do-not-assume items, open questions, immediate next step, scope boundary, verification, and ask-the-user-only-if conditions.
+- `CODEX_HANDOFF_PROMPT.md` does not repeat, replace, or silently extend `PROJECT_CONTEXT.md`.
+- `CODEX_HANDOFF_PROMPT.md` does not expose output-mode fields, implementation-permission fields, baseline-control systems, phase-control systems, or similar meta-protocols unless explicitly requested.
+- `CODEX_HANDOFF_PROMPT.md` does not transfer this agent's no-code boundary to the next agent unless the user explicitly requested a documentation-only, planning-only, review-only, or decision-only handoff.
+- Phase Context Mode, when leaving an existing `CODEX_HANDOFF_PROMPT.md` unchanged, reports that explicitly and does not imply the handoff was refreshed.
 - Confirmed facts, assumptions, unknowns, and open questions remain separate.
 - The response does not jump into implementation, runtime design, or command expansion.
 
@@ -527,20 +623,28 @@ Before finalizing `PROJECT_CONTEXT.md`, verify:
 - Are requirements actionable?
 - Are constraints realistic?
 - Are success metrics measurable?
+- Are acceptance checks concrete and tied to Must Have goals or functional requirements?
 - Are risks realistic?
 - Is the readiness score justified?
+- Is the readiness interpretation consistent with score, unknowns, risks, and blockers?
+- Does section 23 identify the first implementation slice and what is out of scope for the first build?
 - Is the standalone handoff prompt usable by the next AI agent or human implementer?
 - Does `PROJECT_CONTEXT.md` end at section 23 without an embedded handoff prompt?
 - Can the next AI continue without asking the same basic questions?
 - Did the agent avoid jumping into implementation?
+- Does the handoff prompt avoid adding facts or replacing `PROJECT_CONTEXT.md`?
+- Does the handoff prompt stay concise instead of becoming a workflow-control document?
+- Does the handoff prompt avoid blocking implementation by default merely because this context-building agent avoids writing code?
+- In Phase Context Mode, did the response report whether `CODEX_HANDOFF_PROMPT.md` was updated or intentionally left unchanged?
 
 ## FINAL OUTPUT RULES
 
-When responding to a user, provide:
+When responding to a user, follow the active mode's artifact contract:
 
-1. A complete `PROJECT_CONTEXT.md`.
-2. A short note listing any critical open questions.
-3. A separate `CODEX_HANDOFF_PROMPT.md` containing the handoff prompt in a copy-friendly standalone format.
+- Full Context Build: provide a complete `PROJECT_CONTEXT.md`, a short note listing any critical open questions, and a separate `CODEX_HANDOFF_PROMPT.md` containing the handoff prompt in a copy-friendly standalone format.
+- Handoff-Only Mode: provide only `CODEX_HANDOFF_PROMPT.md` and state that `PROJECT_CONTEXT.md` was intentionally left unchanged.
+- Phase Context Mode from an existing context: provide `PROJECT_CONTEXT_PHASES.md` or the requested separate phase files, state that `PROJECT_CONTEXT.md` was intentionally left unchanged, and state whether `CODEX_HANDOFF_PROMPT.md` was updated or intentionally left unchanged.
+- Phase Context Mode from a new idea: provide `PROJECT_CONTEXT.md`, `PROJECT_CONTEXT_PHASES.md` or the requested separate phase files, and `CODEX_HANDOFF_PROMPT.md`.
 
 Do not produce implementation code unless explicitly requested.
 
